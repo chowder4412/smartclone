@@ -1,6 +1,7 @@
 {
   "name": "smartclone",
   "version": "1.0.0",
+  "author": "chowder4412",
   "description": "SmartClone Desktop Website Copier — HTTrack-inspired offline browser and website cloner",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -51,6 +52,8 @@
     "undici": "^7.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -58,6 +61,7 @@
     "concurrently": "^9.1.0",
     "electron": "^34.0.0",
     "electron-builder": "^26.18.0",
+    "jsdom": "^31.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^2.1.8",
