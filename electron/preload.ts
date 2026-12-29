@@ -27,6 +27,7 @@ export interface SmartCloneAPI {
   pauseMirror: () => Promise<void>;
   resumeMirror: () => Promise<void>;
   stopMirror: () => Promise<void>;
+  checkForUpdates: () => Promise<{ status: string; message: string }>;
   exitApp: () => Promise<void>;
   onMirrorProgress: (cb: (progress: CrawlProgress) => void) => () => void;
   onMirrorLog: (cb: (entry: CrawlLogEntry) => void) => () => void;
@@ -53,6 +54,7 @@ const api: SmartCloneAPI = {
   pauseMirror: () => ipcRenderer.invoke('mirror:pause'),
   resumeMirror: () => ipcRenderer.invoke('mirror:resume'),
   stopMirror: () => ipcRenderer.invoke('mirror:stop'),
+  checkForUpdates: () => ipcRenderer.invoke('app:checkForUpdates'),
   exitApp: () => ipcRenderer.invoke('app:exit'),
   onMirrorProgress: (cb) => {
     const listener = (_: unknown, progress: CrawlProgress) => cb(progress);

@@ -51,6 +51,7 @@ function createMockSmartCloneApi(): SmartCloneAPI {
     pauseMirror: vi.fn(async () => {}),
     resumeMirror: vi.fn(async () => {}),
     stopMirror: vi.fn(async () => {}),
+    checkForUpdates: vi.fn(async () => ({ status: 'up-to-date', message: 'SmartClone is up to date.' })),
     exitApp: vi.fn(async () => {}),
     onMirrorProgress: vi.fn(() => () => {}),
     onMirrorLog: vi.fn(() => () => {}),

@@ -291,7 +291,10 @@ export default function App() {
   };
 
   const windowProjectTitle = projectName.trim() ? `[${projectName.trim()}]` : '[New project]';
-  const currentProjectDir = projectName.trim() ? `${basePath}\\${projectName.trim()}` : basePath;
+  const pathSep = basePath.includes('/') && !basePath.includes('\\') ? '/' : '\\';
+  const currentProjectDir = projectName.trim()
+    ? `${basePath}${pathSep}${projectName.trim()}`
+    : basePath;
 
   return (
     <div className="app-shell">
@@ -312,6 +315,12 @@ export default function App() {
         onToggleLogPanel={() => setShowLogPanel((prev) => !prev)}
         onRefreshTree={() => refreshTree()}
         onToggleSidebar={() => setShowSidebar((prev) => !prev)}
+        onCheckForUpdates={async () => {
+          if (!window.smartclone) return;
+          setStatusMessage('Checking for updates...');
+          const res = await window.smartclone.checkForUpdates();
+          setStatusMessage(res.message);
+        }}
         onShowAbout={() => setAboutOpen(true)}
         onExit={() => window.smartclone?.exitApp()}
       />

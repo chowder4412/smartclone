@@ -306,6 +306,7 @@ export interface SmartCloneAPI {
   pauseMirror: () => Promise<void>;
   resumeMirror: () => Promise<void>;
   stopMirror: () => Promise<void>;
+  checkForUpdates: () => Promise<{ status: string; message: string }>;
   exitApp: () => Promise<void>;
   onMirrorProgress: (cb: (progress: CrawlProgress) => void) => () => void;
   onMirrorLog: (cb: (entry: CrawlLogEntry) => void) => () => void;

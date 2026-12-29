@@ -10,6 +10,9 @@
     "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.node.json && node scripts/launch-electron.js\"",
     "electron:start": "npm run build && node scripts/launch-electron.js",
     "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:all": "npm run build && electron-builder -wml",
     "test": "vitest run"
   },
   "build": {
@@ -30,6 +33,13 @@
         "to": "python"
       }
     ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "chowder4412",
+        "repo": "smartclone"
+      }
+    ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
@@ -39,13 +49,35 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SmartClone",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Network",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
     }
   },
   "dependencies": {
     "cheerio": "^1.0.0",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -22,6 +22,7 @@ interface MenuBarProps {
   onToggleLogPanel: () => void;
   onRefreshTree: () => void;
   onToggleSidebar: () => void;
+  onCheckForUpdates: () => void;
   onShowAbout: () => void;
   onExit: () => void;
 }
@@ -39,6 +40,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onToggleLogPanel,
   onRefreshTree,
   onToggleSidebar,
+  onCheckForUpdates,
   onShowAbout,
   onExit,
 }) => {
@@ -87,6 +89,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
       { label: 'Refresh directory tree', onClick: onRefreshTree },
     ],
     Help: [
+      { label: 'Check for Updates...', onClick: onCheckForUpdates },
+      { label: '', separator: true },
       { label: 'About SmartClone...', onClick: onShowAbout },
     ],
   };

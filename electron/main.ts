@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import * as fs from 'node:fs/promises';
 import * as fsSync from 'node:fs';
 import * as http from 'node:http';
@@ -16,17 +17,22 @@ import {
 } from './cloner/types';
 
 let mainWindow: BrowserWindow | null = null;
+let splashWindow: BrowserWindow | null = null;
 let activeEngine: SmartCloneEngine | null = null;
 let secretStore: SecretStore | null = null;
 let previewServer: http.Server | null = null;
 
 function getAppIconPath(): string | undefined {
-  const candidates = [
-    path.join(process.cwd(), 'build', 'icon.ico'),
-    path.join(process.cwd(), 'build', 'icon.png'),
-    path.join(__dirname, '../build/icon.ico'),
-    path.join(__dirname, '../build/icon.png'),
-  ];
+  const iconFiles =
+    process.platform === 'win32'
+      ? ['icon.ico', 'icon.png']
+      : ['icon.png', 'icon.ico'];
+  const candidates: string[] = [];
+  for (const file of iconFiles) {
+    candidates.push(path.join(process.cwd(), 'build', file));
+    candidates.push(path.join(__dirname, '../build', file));
+    candidates.push(path.join(__dirname, '../dist', file));
+  }
   return candidates.find((p) => fsSync.existsSync(p));
 }
 let previewServerProjectDir = '';
@@ -142,11 +148,40 @@ async function startOrReusePreviewServer(projectDir: string): Promise<number> {
 }
 
 function createWindow() {
+  const splashStart = Date.now();
+  const isDevServer = Boolean(
+    process.env.VITE_DEV_SERVER_URL || (!app.isPackaged && process.env.ELECTRON_DEV === '1')
+  );
+  const devBaseUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
+
+  splashWindow = new BrowserWindow({
+    width: 420,
+    height: 280,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    alwaysOnTop: true,
+    center: true,
+    skipTaskbar: true,
+    icon: getAppIconPath(),
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+
+  if (isDevServer) {
+    splashWindow.loadURL(`${devBaseUrl}/splash.html`).catch(() => {});
+  } else {
+    splashWindow.loadFile(path.join(__dirname, '../dist/splash.html')).catch(() => {});
+  }
+
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 760,
     minWidth: 920,
     minHeight: 600,
+    show: false,
     title: 'SmartClone Website Copier',
     icon: getAppIconPath(),
     backgroundColor: '#f8fafc',
@@ -160,13 +195,26 @@ function createWindow() {
   // We render our own clean desktop menu bar inside the React shell (matching the screenshots)
   Menu.setApplicationMenu(null);
 
-  if (process.env.VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
-  } else if (!app.isPackaged && process.env.ELECTRON_DEV === '1') {
-    mainWindow.loadURL('http://localhost:5173');
+  if (isDevServer) {
+    mainWindow.loadURL(devBaseUrl);
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
+
+  mainWindow.once('ready-to-show', () => {
+    const elapsed = Date.now() - splashStart;
+    const remaining = Math.max(0, 1800 - elapsed);
+    setTimeout(() => {
+      if (splashWindow && !splashWindow.isDestroyed()) {
+        splashWindow.close();
+      }
+      splashWindow = null;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    }, remaining);
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -620,6 +668,34 @@ function registerIpcHandlers() {
     activeEngine?.stop();
   });
 
+  ipcMain.handle('app:checkForUpdates', async () => {
+    if (!app.isPackaged) {
+      return {
+        status: 'dev',
+        message: 'Auto-update check is active in packaged builds (SmartClone Setup.exe).',
+      };
+    }
+    try {
+      const result = await autoUpdater.checkForUpdates();
+      const latest = result?.updateInfo?.version;
+      if (latest && latest !== app.getVersion()) {
+        return {
+          status: 'available',
+          message: `Update v${latest} available — downloading in background.`,
+        };
+      }
+      return {
+        status: 'up-to-date',
+        message: `SmartClone v${app.getVersion()} is up to date.`,
+      };
+    } catch (err) {
+      return {
+        status: 'error',
+        message: `Update check failed: ${(err as Error).message}`,
+      };
+    }
+  });
+
   ipcMain.handle('app:exit', () => {
     activeEngine?.stop();
     app.quit();
@@ -630,6 +706,22 @@ app.whenReady().then(() => {
   secretStore = new SecretStore(app.getPath('userData'), safeStorage);
   registerIpcHandlers();
   createWindow();
+
+  if (app.isPackaged) {
+    autoUpdater.on('update-downloaded', async (info) => {
+      const choice = await dialog.showMessageBox({
+        type: 'info',
+        buttons: ['Restart & Install', 'Later'],
+        defaultId: 0,
+        title: 'SmartClone Update Ready',
+        message: `SmartClone v${info.version} has been downloaded. Restart now to install?`,
+      });
+      if (choice.response === 0) {
+        autoUpdater.quitAndInstall();
+      }
+    });
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
