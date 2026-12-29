@@ -16,7 +16,7 @@ jobs:
         include:
           - os: windows-latest
             cmd: npm run dist:win
-          - os: macos-13
+          - os: macos-15
             cmd: npm run dist:mac
           - os: ubuntu-latest
             cmd: npm run dist:linux
