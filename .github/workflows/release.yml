@@ -16,7 +16,7 @@ jobs:
         include:
           - os: windows-latest
             cmd: npm run dist:win
-          - os: macos-latest
+          - os: macos-13
             cmd: npm run dist:mac
           - os: ubuntu-latest
             cmd: npm run dist:linux
@@ -39,4 +39,5 @@ jobs:
       - name: Build and publish release artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: ${{ matrix.cmd }} -- --publish always
