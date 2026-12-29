@@ -1,6 +1,6 @@
 {
   "name": "smartclone",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "chowder4412",
   "description": "SmartClone Desktop Website Copier — HTTrack-inspired offline browser and website cloner",
   "main": "dist-electron/main.js",
