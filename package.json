@@ -1,7 +1,10 @@
 {
   "name": "smartclone",
   "version": "1.0.1",
-  "author": "chowder4412",
+  "author": {
+    "name": "chowder4412",
+    "email": "chowder4412@users.noreply.github.com"
+  },
   "description": "SmartClone Desktop Website Copier — HTTrack-inspired offline browser and website cloner",
   "main": "dist-electron/main.js",
   "scripts": {
