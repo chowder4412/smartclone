@@ -858,8 +858,23 @@ export default function App() {
               <strong>SmartClone Website Copier v1.0.0</strong>
               <p style={{ margin: '8px 0', color: 'var(--text-secondary)' }}>
                 An HTTrack-inspired desktop offline website browser and cloner built with Electron,
-                React, TypeScript, and a concurrent Node.js link-rewriting engine.
+                React, TypeScript, and a concurrent Node.js + Playwright + Python link-rewriting engine.
               </p>
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: '10px 12px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: 6,
+                  fontSize: 12,
+                }}
+              >
+                <div style={{ fontWeight: 600, marginBottom: 4 }}>SmartClone CLI Quick Reference:</div>
+                <div><code>smartclone --help</code> — Show all CLI options</div>
+                <div><code>smartclone https://example.com --serve</code> — Clone &amp; preview locally</div>
+                <div><code>smartclone https://example.com/home --single-pages</code> — Single page + assets</div>
+              </div>
               <div className="modal-footer" style={{ padding: '10px 0 0' }}>
                 <button
                   type="button"

@@ -114,6 +114,13 @@ Options:
   --serve                    Start local HTTP preview server after cloning
   -v, --version              Show version
   -h, --help                 Show this help message
+
+Examples:
+  smartclone https://example.com
+  smartclone https://example.com --name my-site --depth 3 --serve
+  smartclone https://example.com/home https://example.com/about --single-pages
+  smartclone https://example.com --proxy socks5://127.0.0.1:1080 --no-tls
+  smartclone --ai-provider groq --ai-key gsk_xxx --ai-prompt "Clone /docs of https://example.com"
 `);
 }
 
