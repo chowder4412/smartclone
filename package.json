@@ -1,12 +1,15 @@
 {
   "name": "smartclone",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": {
     "name": "chowder4412",
     "email": "chowder4412@users.noreply.github.com"
   },
   "description": "SmartClone Desktop Website Copier — HTTrack-inspired offline browser and website cloner",
   "main": "dist-electron/main.js",
+  "bin": {
+    "smartclone": "./dist-electron/cli.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.node.json && tsc -p tsconfig.json && vite build",
@@ -34,6 +37,10 @@
       {
         "from": "python",
         "to": "python"
+      },
+      {
+        "from": "cli-bin",
+        "to": "cli"
       }
     ],
     "publish": [
@@ -59,7 +66,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "SmartClone",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh"
     },
     "mac": {
       "icon": "build/icon.png",
@@ -82,6 +90,7 @@
     "cheerio": "^1.0.0",
     "electron-updater": "^6.8.11",
     "lucide-react": "^0.468.0",
+    "playwright-core": "^1.66.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "undici": "^7.0.0"
